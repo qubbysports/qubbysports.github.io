@@ -42,12 +42,27 @@ window.qubbyYukle=function(){if(!bekleyen)return Promise.resolve(false);var e=be
 yb.onclick=function(e){if(e.target.hasAttribute("data-x")){yb.style.display="none";return}window.qubbyYukle()};
 window.addEventListener("message",function(e){var d=e.data;if(d&&d.qubby==="kur"){window.qubbyYukle().then(function(ok){try{e.source.postMessage({qubby:ok?"kuruldu":"kurulamaz"},"*")}catch(x){}})}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+// Anlık bildirim: izin ister, cihazı bildirim sunucusuna kaydeder, adresini döner
+var VAPID="BIo67q5eS9C5MiA16CRalHKJLV1xg_CURWJWmmstIucDifWOGJUAxvSjMudHT6YI5y9h8lKwzpmtrolEiCbM3lA";
+function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");var r=atob(s+"===".slice((s.length+3)%4)),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+window.qubbyBildirimAc=function(sor){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return Promise.resolve("");
+  var izin=sor&&Notification.permission==="default"?Notification.requestPermission():Promise.resolve(Notification.permission);
+  return Promise.resolve(izin).then(function(p){
+    if(p!=="granted")return "";
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)})});
+    }).then(function(s){return s?s.endpoint:""});
+  }).catch(function(){return ""});
+};
+// Arka plandan gelen sinyali sayfaya ilet (uygulama açıkken zil çalsın, liste yenilensin)
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){var f=document.getElementById("app");try{f.contentWindow.postMessage(e.data,"*")}catch(x){}});
 // Sayfa
 var q=new URLSearchParams(location.search),prm={};["siparis","davet","form"].forEach(function(k){if(q.get(k))prm[k]=q.get(k)});
 var ANAHTAR="qb_sayfa_m",onbellek=Object.keys(prm).length?"":(function(){try{return localStorage.getItem(ANAHTAR)||""}catch(e){return ""}})();
 var gosterilen="";
 function goster(html){
-  var enjekte="<script>window.google=parent.google;window.qubbyYukle=parent.qubbyYukle;<\/script>";
+  var enjekte="<script>window.google=parent.google;window.qubbyYukle=parent.qubbyYukle;window.qubbyBildirimAc=parent.qubbyBildirimAc;<\/script>";
   var i=html.search(/<head[^>]*>/i);html=i>=0?html.replace(/<head[^>]*>/i,function(m){return m+enjekte}):enjekte+html;
   var f=document.getElementById("app");f.srcdoc=html;f.style.display="block";document.getElementById("yk").style.display="none";gosterilen=html;
 }
