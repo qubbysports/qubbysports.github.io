@@ -72,6 +72,6 @@ api("mSayfa",prm).then(function(j){
   if(!j||!j.html){if(!onbellek)hata((j&&j.hata)||"Sayfa yüklenemedi.");return}
   if(!Object.keys(prm).length){try{localStorage.setItem(ANAHTAR,j.html)}catch(e){}}
   if(!onbellek)goster(j.html);
-  else if(j.html!==onbellek){var y=document.getElementById("yeni");y.style.display="block";y.onclick=function(){location.reload()}}
+  else if(j.html!==onbellek){goster(j.html)}
 }).catch(function(){if(!onbellek)hata("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.")});
 </script></body></html>
