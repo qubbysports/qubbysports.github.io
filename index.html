@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QUBBY SPORTS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14284b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QUBBY SPORTS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;height:100%;background:#14284b;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f2ec}
+#yukle{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:none;background:#e36c09;color:#fff;border:0;border-radius:24px;padding:12px 22px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#yukle span{margin-left:10px;opacity:.8;font-weight:400}
+</style></head><body>
+<iframe id="app" title="QUBBY SPORTS" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<button id="yukle" type="button">📲 Uygulamayı telefona yükle<span id="yx">✕</span></button>
+<script>
+var EXEC="https://script.google.com/macros/s/AKfycbzUfTGLGVPCQ7FGiH5phibmKJKZ0IPbYGzfcBdw1KdoxtiBjRgh-MQN_mSy5p2XCaUO/exec",EK="";
+var q=location.search.replace(/^\?/,"");
+document.getElementById("app").src=EXEC+(EK||q?"?":"")+[EK,q].filter(Boolean).join("&");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+var bekleyen=null,b=document.getElementById("yukle");
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();bekleyen=e;b.style.display="block"});
+b.onclick=function(e){if(e.target.id==="yx"){b.style.display="none";return}if(!bekleyen)return;bekleyen.prompt();bekleyen.userChoice.finally(function(){bekleyen=null;b.style.display="none"})};
+window.addEventListener("message",function(e){try{var d=e.data;if(d&&d.qubby==="kur"){if(bekleyen){bekleyen.prompt();bekleyen.userChoice.finally(function(){bekleyen=null;b.style.display="none"});e.source.postMessage({qubby:"kuruldu"},"*")}else e.source.postMessage({qubby:"kurulamaz"},"*")}}catch(x){}});
+</script></body></html>
