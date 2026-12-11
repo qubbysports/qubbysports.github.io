@@ -9,22 +9,54 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QUBBY SPORTS">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-html,body{margin:0;height:100%;background:#14284b;overflow:hidden}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f2ec}
-#yukle{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:none;background:#e36c09;color:#fff;border:0;border-radius:24px;padding:12px 22px;font:700 16px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-#yukle span{margin-left:10px;opacity:.8;font-weight:400}
+html,body{margin:0;height:100%;background:#14284b;overflow:hidden;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f5f2ec;display:none}
+#yk{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#yk b{font-size:26px;letter-spacing:.04em}#yk b span{color:#e36c09}
+#yk .d{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#e36c09;border-radius:50%;animation:d 1s linear infinite}@keyframes d{to{transform:rotate(360deg)}}
+#yk button{background:#e36c09;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700}
+.bant{position:fixed;left:50%;transform:translateX(-50%);z-index:5;display:none;border:0;border-radius:24px;padding:11px 20px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);color:#fff}
+#yukle{bottom:16px;background:#e36c09}#yeni{top:12px;background:#14284b;border:2px solid #e36c09}
+.bant span{margin-left:10px;opacity:.8;font-weight:400}
 </style></head><body>
-<iframe id="app" title="QUBBY SPORTS" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
-<button id="yukle" type="button">📲 Uygulamayı yükle<span id="yx">✕</span></button>
+<div id="yk"><b>QUBBY <span>SPORTS</span></b><div class="d"></div><div id="ykm">Yükleniyor…</div></div>
+<iframe id="app" title="QUBBY SPORTS" allow="clipboard-write; fullscreen"></iframe>
+<button id="yukle" class="bant" type="button">📲 Uygulamayı yükle<span data-x>✕</span></button>
+<button id="yeni" class="bant" type="button">🔄 Yeni sürüm hazır – yenile</button>
 <script>
-var EXEC="https://script.google.com/macros/s/AKfycbzUfTGLGVPCQ7FGiH5phibmKJKZ0IPbYGzfcBdw1KdoxtiBjRgh-MQN_mSy5p2XCaUO/exec",EK="";
-var q=location.search.replace(/^\?/,"");
-document.getElementById("app").src=EXEC+(EK||q?"?":"")+[EK,q].filter(Boolean).join("&");
+var EXEC="https://script.google.com/macros/s/AKfycbzUfTGLGVPCQ7FGiH5phibmKJKZ0IPbYGzfcBdw1KdoxtiBjRgh-MQN_mSy5p2XCaUO/exec";
+function api(islem,b){return fetch(EXEC,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({islem:islem},b||{}))}).then(function(r){return r.json()})}
+function runner(ok,fail){return new Proxy({},{get:function(_,k){
+  if(k==="withSuccessHandler")return function(f){return runner(f,fail)};
+  if(k==="withFailureHandler")return function(f){return runner(ok,f)};
+  if(k==="withUserObject")return function(){return runner(ok,fail)};
+  return function(){var a=[].slice.call(arguments);
+    api("mApi",{fn:k,args:a}).then(function(j){if(j&&j.hata!==undefined){if(fail)fail(new Error(j.hata))}else if(ok)ok(j?j.sonuc:undefined)})
+    .catch(function(){if(fail)fail(new Error("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."))})}}})}
+window.google={script:{run:runner(null,null)}};
+// Uygulama olarak yükleme (Android / bilgisayar)
+var bekleyen=null,yb=document.getElementById("yukle");
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();bekleyen=e;yb.style.display="block"});
+window.qubbyYukle=function(){if(!bekleyen)return Promise.resolve(false);var e=bekleyen;bekleyen=null;yb.style.display="none";e.prompt();return e.userChoice.then(function(c){return c&&c.outcome==="accepted"},function(){return false})};
+yb.onclick=function(e){if(e.target.hasAttribute("data-x")){yb.style.display="none";return}window.qubbyYukle()};
+window.addEventListener("message",function(e){var d=e.data;if(d&&d.qubby==="kur"){window.qubbyYukle().then(function(ok){try{e.source.postMessage({qubby:ok?"kuruldu":"kurulamaz"},"*")}catch(x){}})}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
-var bekleyen=null,b=document.getElementById("yukle");
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();bekleyen=e;b.style.display="block"});
-b.onclick=function(e){if(e.target.id==="yx"){b.style.display="none";return}if(!bekleyen)return;bekleyen.prompt();bekleyen.userChoice.finally(function(){bekleyen=null;b.style.display="none"})};
-window.addEventListener("message",function(e){try{var d=e.data;if(d&&d.qubby==="kur"){if(bekleyen){bekleyen.prompt();bekleyen.userChoice.finally(function(){bekleyen=null;b.style.display="none"});e.source.postMessage({qubby:"kuruldu"},"*")}else e.source.postMessage({qubby:"kurulamaz"},"*")}}catch(x){}});
+// Sayfa
+var q=new URLSearchParams(location.search),prm={};["siparis","davet","form"].forEach(function(k){if(q.get(k))prm[k]=q.get(k)});
+var ANAHTAR="qb_sayfa_m",onbellek=Object.keys(prm).length?"":(function(){try{return localStorage.getItem(ANAHTAR)||""}catch(e){return ""}})();
+var gosterilen="";
+function goster(html){
+  var enjekte="<script>window.google=parent.google;window.qubbyYukle=parent.qubbyYukle;<\/script>";
+  var i=html.search(/<head[^>]*>/i);html=i>=0?html.replace(/<head[^>]*>/i,function(m){return m+enjekte}):enjekte+html;
+  var f=document.getElementById("app");f.srcdoc=html;f.style.display="block";document.getElementById("yk").style.display="none";gosterilen=html;
+}
+function hata(m){document.getElementById("ykm").innerHTML=m+'<br><br><button onclick="location.reload()">Tekrar dene</button>';document.querySelector("#yk .d").style.display="none"}
+if(onbellek)goster(onbellek);
+api("mSayfa",prm).then(function(j){
+  if(!j||!j.html){if(!onbellek)hata((j&&j.hata)||"Sayfa yüklenemedi.");return}
+  if(!Object.keys(prm).length){try{localStorage.setItem(ANAHTAR,j.html)}catch(e){}}
+  if(!onbellek)goster(j.html);
+  else if(j.html!==onbellek){var y=document.getElementById("yeni");y.style.display="block";y.onclick=function(){location.reload()}}
+}).catch(function(){if(!onbellek)hata("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.")});
 </script></body></html>
